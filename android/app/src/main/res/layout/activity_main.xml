@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#070B11"
+    android:orientation="vertical">
+
+    <!-- Native Control Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#0D131D"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:text="TG-BALANCER ANDROID"
+                android:textColor="#EEF3FB"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnOpenTg"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:backgroundTint="#16293A"
+                android:paddingHorizontal="12dp"
+                android:text="تلگرام"
+                android:textColor="#22D3EE"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="○ متوقف"
+            android:textColor="#8B9BB4"
+            android:textSize="12sp" />
+
+        <!-- Mode Selector (VPN vs SOCKS5) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnModeVpn"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="حالت VPN (خودکار)"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnModeSocks"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="حالت SOCKS5 (:1080)"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/chkOnlyTg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:buttonTint="#00E5A0"
+            android:checked="false"
+            android:text="محدود کردن VPN فقط به اپلیکیشن‌های تلگرام (Split-App)"
+            android:textColor="#8B9BB4"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnToggle"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#00E5A0"
+            android:text="اتصال"
+            android:textColor="#04130D"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#223044" />
+
+    <!-- Dashboard Area -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <WebView
+            android:id="@+id/webView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/idleOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="بالانسر هوشمند MTProto تلگرام"
+                android:textColor="#EEF3FB"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:lineSpacingExtra="4dp"
+                android:text="• حالت VPN: بدون نیاز به تنظیم پروکسی در تلگرام؛ فقط ترافیک دیتاسنترهای تلگرام تونل می‌شود و سایر اپ‌های گوشی مستقیم می‌مانند.\n• حالت SOCKS5: خروجی محلی روی 127.0.0.1:1080.\n• پس از اتصال، داشبورد زنده (انتخاب کشور، پینگ، سرعت و ۱۰ کانال پیش‌فرض) اینجا باز می‌شود."
+                android:textColor="#8B9BB4"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+</LinearLayout>

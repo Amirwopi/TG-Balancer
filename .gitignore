@@ -1,0 +1,22 @@
+# Built binaries & release artifacts
+/tgbalancer
+/tgbalancer.exe
+/dist/
+*.tmp
+
+# Local runtime state & personal configuration (use config.example.json as template)
+config.json
+proxies.txt
+web_proxies.txt
+geoip_cache.json
+
+# Tooling & workspace scratch directories
+memory-bank/
+.playwright-mcp/
+
+# Android Gradle build outputs & generated jniLibs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/jniLibs/

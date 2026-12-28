@@ -1,0 +1,17 @@
+[Unit]
+Description=TG-Balancer (Telegram MTProto to Local SOCKS5 Load Balancer)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/etc/tgbalancer
+ExecStart=/usr/local/bin/tgbalancer -config /etc/tgbalancer/config.json -proxies /etc/tgbalancer/proxies.txt
+Restart=on-failure
+RestartSec=3s
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

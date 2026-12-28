@@ -1,0 +1,341 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version label (default: ref name or dev)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Test & Vet
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Verify formatting
+        run: |
+          UNFMT="$(gofmt -l .)"
+          if [ -n "$UNFMT" ]; then
+            echo "Unformatted Go files:"
+            echo "$UNFMT"
+            exit 1
+          fi
+
+      - name: Vet across all platforms (including Android VPN tag)
+        run: |
+          go vet ./...
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go vet ./...
+          GOOS=android GOARCH=arm64 CGO_ENABLED=0 go vet -tags androidvpn ./...
+          GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 go vet -tags androidvpn ./...
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...
+
+      - name: Run race test suite
+        run: go test -v -race -count=1 -timeout 60s ./...
+
+  build:
+    name: Build (${{ matrix.target }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-amd64
+            bundle: linux
+            goos: linux
+            goarch: amd64
+            goarm: ""
+            tags: ""
+            ext: ""
+            archive: tar.gz
+          - target: linux-arm64
+            bundle: linux
+            goos: linux
+            goarch: arm64
+            goarm: ""
+            tags: ""
+            ext: ""
+            archive: tar.gz
+          - target: linux-armv7
+            bundle: linux
+            goos: linux
+            goarch: arm
+            goarm: "7"
+            tags: ""
+            ext: ""
+            archive: tar.gz
+          - target: android-arm64
+            bundle: android
+            goos: android
+            goarch: arm64
+            goarm: ""
+            tags: "androidvpn"
+            ext: ""
+            archive: tar.gz
+          - target: android-armv7
+            bundle: android
+            goos: linux
+            goarch: arm
+            goarm: "7"
+            tags: "androidvpn"
+            ext: ""
+            archive: tar.gz
+          - target: android-amd64
+            bundle: android
+            goos: linux
+            goarch: amd64
+            goarm: ""
+            tags: "androidvpn"
+            ext: ""
+            archive: tar.gz
+          - target: windows-amd64
+            bundle: windows
+            goos: windows
+            goarch: amd64
+            goarm: ""
+            tags: ""
+            ext: ".exe"
+            archive: zip
+          - target: windows-arm64
+            bundle: windows
+            goos: windows
+            goarch: arm64
+            goarm: ""
+            tags: ""
+            ext: ".exe"
+            archive: zip
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Determine build metadata
+        id: meta
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            VER="${{ github.event.inputs.version }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            VER="${GITHUB_REF_NAME}"
+          else
+            VER="dev-${GITHUB_SHA::7}"
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "commit=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Cross-compile binary
+        env:
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          GOARM: ${{ matrix.goarm }}
+        run: |
+          mkdir -p out stage
+          LDFLAGS="-s -w -X main.version=${{ steps.meta.outputs.version }} -X main.commit=${{ steps.meta.outputs.commit }} -X main.buildDate=${{ steps.meta.outputs.date }}"
+          BIN_NAME="tgbalancer-${{ matrix.target }}${{ matrix.ext }}"
+          if [ -n "${{ matrix.tags }}" ]; then
+            go build -trimpath -tags "${{ matrix.tags }}" -ldflags "${LDFLAGS}" -o "out/${BIN_NAME}" ./cmd/tgbalancer
+          else
+            go build -trimpath -ldflags "${LDFLAGS}" -o "out/${BIN_NAME}" ./cmd/tgbalancer
+          fi
+
+          cp "out/${BIN_NAME}" "stage/tgbalancer${{ matrix.ext }}"
+          cp config.example.json stage/config.example.json
+          cp README.md stage/README.md
+
+          if [ "${{ matrix.bundle }}" = "linux" ]; then
+            cp deploy/tgbalancer.service stage/tgbalancer.service
+            cp deploy/install-linux.sh stage/install-linux.sh
+            chmod +x stage/tgbalancer stage/install-linux.sh
+          elif [ "${{ matrix.bundle }}" = "android" ]; then
+            cp deploy/run-android-termux.sh stage/run-android-termux.sh
+            chmod +x stage/tgbalancer stage/run-android-termux.sh
+          fi
+
+          if [ "${{ matrix.archive }}" = "zip" ]; then
+            (cd stage && zip -q -r "../out/tgbalancer-${{ steps.meta.outputs.version }}-${{ matrix.target }}.zip" .)
+          else
+            tar -czf "out/tgbalancer-${{ steps.meta.outputs.version }}-${{ matrix.target }}.tar.gz" -C stage .
+          fi
+
+      - name: Upload target artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tgbalancer-${{ matrix.target }}
+          path: out/*
+          retention-days: 14
+
+  android-apk:
+    name: Build Android APK (VPN + SOCKS5)
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Determine build metadata
+        id: meta
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            VER="${{ github.event.inputs.version }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            VER="${GITHUB_REF_NAME}"
+          else
+            VER="dev-${GITHUB_SHA::7}"
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "commit=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Compile Android native Go core (arm64-v8a, armeabi-v7a, x86_64)
+        run: |
+          LDFLAGS="-s -w -X main.version=${{ steps.meta.outputs.version }} -X main.commit=${{ steps.meta.outputs.commit }} -X main.buildDate=${{ steps.meta.outputs.date }}"
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a \
+                   android/app/src/main/jniLibs/armeabi-v7a \
+                   android/app/src/main/jniLibs/x86_64
+
+          CGO_ENABLED=0 GOOS=android GOARCH=arm64 go build -trimpath -tags androidvpn -ldflags "${LDFLAGS}" \
+            -o android/app/src/main/jniLibs/arm64-v8a/libtgbalancer.so ./cmd/tgbalancer
+
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -tags androidvpn -ldflags "${LDFLAGS}" \
+            -o android/app/src/main/jniLibs/armeabi-v7a/libtgbalancer.so ./cmd/tgbalancer
+
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -tags androidvpn -ldflags "${LDFLAGS}" \
+            -o android/app/src/main/jniLibs/x86_64/libtgbalancer.so ./cmd/tgbalancer
+
+      - name: Accept Android SDK licenses & assemble Release APK
+        run: |
+          if [ -n "${ANDROID_HOME:-}" ] && [ -x "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
+          gradle -p android assembleRelease \
+            -PTGBALANCER_VERSION="${{ steps.meta.outputs.version }}" \
+            -PTGBALANCER_VERSION_CODE="${{ github.run_number }}"
+          mkdir -p apk-out
+          cp android/app/build/outputs/apk/release/app-release.apk "apk-out/tgbalancer-${{ steps.meta.outputs.version }}-android.apk"
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tgbalancer-android-apk
+          path: apk-out/*
+          retention-days: 14
+
+  release:
+    name: Package Checksums & GitHub Release
+    needs: [build, android-apk]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-files
+          sha256sum tgbalancer-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload combined bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tgbalancer-all-platforms
+          path: release-files/*
+          retention-days: 30
+
+      - name: Generate structured Release Notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          VER="${GITHUB_REF_NAME}"
+          cat <<'EOF' > release-notes.md
+          # 🚀 TG-Balancer __VER__
+
+          **Dual-Port High-Speed Proxy Load Balancer** — Telegram MTProto on **`:1080`** + Mixed Web (`HTTP` / `SOCKS5` / `SOCKS4`) on **`:1081`** + Embedded Web Dashboard on **`:9090`** + **Android APK with Split-Tunnel VPN Mode**.
+
+          ---
+
+          ## ✨ Highlights / ویژگی‌های کلیدی
+
+          - **📱 Port `127.0.0.1:1080` — Telegram MTProto Pool:** Full support for `plain`, `dd` (Random Padding), and `ee` (Fake-TLS) secrets with authentic Telegram DC probing (`req_pq_multi` → `resPQ`), Happy-Eyeballs staggered dial racing, and `lowest-ping` / `top-n-weighted` failover.
+          - **🌐 Port `127.0.0.1:1081` — Web & Apps Mixed Pool:** Accepts both **SOCKS5** and **HTTP/HTTPS (`CONNECT`)** clients on one port, balancing upstream **HTTP**, **SOCKS5**, and **SOCKS4/4a** proxies validated with real internet `HTTP 204` probes.
+          - **🔄 6-Hour Auto-Update (Channels + Links):** Automatically refreshes both the 10 default Telegram channels and [`Amirwopi/Proxy-Pulse`](https://github.com/Amirwopi/Proxy-Pulse/blob/main/all.txt) every **6 hours** (even across restarts), with automatic GitHub `blob` → `raw` conversion.
+          - **📊 Embedded Bilingual Dashboard (`http://127.0.0.1:9090`):** Real-time SSE telemetry, Persian RTL & English LTR UI, independent GeoIP country selectors per port, live DL/UL throughput meters, and one-click `tg://socks` connect.
+          - **🤖 Android APK (`tgbalancer-__VER__-android.apk`):** Includes **Android-only Split-Tunnel VPN Mode** (routes only Telegram DC CIDRs / optional Telegram-apps-only filter via gVisor netstack — banking & local apps stay direct!) plus local SOCKS5/Mixed proxy mode and embedded dashboard.
+
+          ---
+
+          ## 📦 Downloads / فایل‌های قابل دانلود
+
+          | Platform / پلتفرم | File / فایل | Notes / توضیحات |
+          |---|---|---|
+          | **Android (APK — Recommended)** | `tgbalancer-__VER__-android.apk` | Universal signed APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`) — **VPN Mode + SOCKS5 + Web UI** |
+          | **Windows (64-bit x86)** | `tgbalancer-__VER__-windows-amd64.zip` | Ready-to-run `tgbalancer.exe` + `config.example.json` |
+          | **Windows (ARM64)** | `tgbalancer-__VER__-windows-arm64.zip` | Native ARM64 Windows build |
+          | **Linux (x86_64)** | `tgbalancer-__VER__-linux-amd64.tar.gz` | Static binary + `systemd` unit + `install-linux.sh` |
+          | **Linux (ARM64 / Server / Pi)** | `tgbalancer-__VER__-linux-arm64.tar.gz` | Static ARM64 binary + `systemd` installer |
+          | **Linux (ARMv7)** | `tgbalancer-__VER__-linux-armv7.tar.gz` | Static 32-bit ARM binary + `systemd` installer |
+          | **Android Termux (CLI)** | `tgbalancer-__VER__-android-arm64.tar.gz` | Termux-ready static binary + `run-android-termux.sh` |
+          | **Checksums** | `SHA256SUMS.txt` | SHA-256 verification hashes for every binary & archive |
+
+          ---
+
+          ## ⚡ Quick Start / شروع سریع
+
+          - **Telegram:** Set SOCKS5 proxy to `127.0.0.1:1080` (or use **VPN Mode** in Android APK).
+          - **Browsers & Apps:** Set HTTP/HTTPS or SOCKS5 proxy to `127.0.0.1:1081`.
+          - **Dashboard:** Open `http://127.0.0.1:9090`.
+          EOF
+          sed -i "s/__VER__/${VER}/g" release-notes.md
+
+      - name: Publish GitHub Release (on v* tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "TG-Balancer ${{ github.ref_name }}"
+          body_path: release-notes.md
+          generate_release_notes: true
+          files: release-files/*

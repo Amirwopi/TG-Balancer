@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TgBalancer" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#00E5A0</item>
+        <item name="colorPrimaryVariant">#00B880</item>
+        <item name="colorOnPrimary">#04130D</item>
+        <item name="android:statusBarColor">#070B11</item>
+        <item name="android:navigationBarColor">#070B11</item>
+        <item name="android:windowBackground">#070B11</item>
+    </style>
+</resources>
