@@ -14,67 +14,106 @@
   <div class="bg-glow" aria-hidden="true"></div>
 
   <div class="shell">
-    <!-- TOP TELEMETRY BAR -->
+    <!-- TOP TELEMETRY HEADER (2-TIER BALANCED LAYOUT) -->
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <span class="pulse-ring"></span>
-          <span class="pulse-core"></span>
+      <div class="topbar-main">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="pulse-ring"></span>
+            <span class="pulse-core"></span>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-title">TG-BALANCER</div>
+            <div class="brand-sub" data-i18n="subtitle">بالانسر هوشمند دوپورت: تلگرام (:1080) + وب و برنامه‌ها (:1081)</div>
+          </div>
         </div>
-        <div>
-          <div class="brand-title">TG-BALANCER</div>
-          <div class="brand-sub" data-i18n="subtitle">بالانسر هوشمند دوگانه: تلگرام (:1080) + وب و برنامه‌ها (:1081)</div>
+
+        <div class="top-actions">
+          <button id="btnFetchModal" class="btn btn-accent" data-i18n="fetch_channels">دریافت از کانال‌ها</button>
+          <button id="btnImportModal" class="btn btn-primary" data-i18n="import_proxies">+ افزودن پروکسی</button>
+          <button id="btnCheckAll" class="btn btn-ghost" data-i18n="check_all">تست همه</button>
+          <button id="btnLang" class="btn btn-ghost mono">EN</button>
         </div>
       </div>
 
-      <div class="endpoints-wrap">
-        <div class="endpoint-pill">
-          <span class="pill-dot"></span>
-          <span class="pill-label" data-i18n="socks_output">تلگرام</span>
-          <code id="listenAddr" class="mono ltr">127.0.0.1:1080</code>
-          <button id="btnCopySocks" class="icon-btn" title="کپی آدرس تلگرام">⧉</button>
-          <a id="tgDeepLink" class="tg-btn" href="tg://socks?server=127.0.0.1&port=1080" data-i18n="open_tg">اتصال به تلگرام</a>
+      <div class="topbar-endpoints">
+        <div class="endpoints-wrap">
+          <div class="endpoint-pill">
+            <span class="pill-dot"></span>
+            <span class="pill-label" data-i18n="socks_output">تلگرام</span>
+            <code id="listenAddr" class="mono ltr">127.0.0.1:1080</code>
+            <button id="btnCopySocks" class="icon-btn icon-btn-xs" title="کپی آدرس تلگرام">⧉</button>
+            <a id="tgDeepLink" class="tg-btn" href="tg://socks?server=127.0.0.1&port=1080" data-i18n="open_tg">اتصال به تلگرام</a>
+          </div>
+
+          <div id="webEndpointPill" class="endpoint-pill web-pill">
+            <span class="pill-dot web-dot"></span>
+            <span class="pill-label" data-i18n="web_output">وب (HTTP/SOCKS5/4)</span>
+            <code id="webListenAddr" class="mono ltr">127.0.0.1:1081</code>
+            <button id="btnCopyWeb" class="icon-btn icon-btn-xs" title="کپی آدرس وب">⧉</button>
+            <span class="web-mode-chip mono ltr">MIXED</span>
+          </div>
         </div>
 
-        <div id="webEndpointPill" class="endpoint-pill web-pill">
-          <span class="pill-dot web-dot"></span>
-          <span class="pill-label" data-i18n="web_output">وب (HTTP/SOCKS5/4)</span>
-          <code id="webListenAddr" class="mono ltr">127.0.0.1:1081</code>
-          <button id="btnCopyWeb" class="icon-btn" title="کپی آدرس وب">⧉</button>
-          <span class="web-mode-chip mono ltr">MIXED</span>
+        <div class="header-status">
+          <span class="badge-auto mono ltr" id="autoUpdateBadge" title="Auto-refresh interval">↻ 6h</span>
+          <span class="badge-live" id="sseStatus">LIVE</span>
+          <span class="mono kpi-dim uptime-chip ltr" id="uptimeDisplay">00:00:00</span>
         </div>
-      </div>
-
-      <div class="top-actions">
-        <button id="btnFetchModal" class="btn btn-accent" data-i18n="fetch_channels">دریافت از کانال‌ها</button>
-        <button id="btnImportModal" class="btn btn-primary" data-i18n="import_proxies">+ افزودن پروکسی</button>
-        <button id="btnCheckAll" class="btn btn-ghost" data-i18n="check_all">تست همه</button>
-        <button id="btnLang" class="btn btn-ghost mono">EN</button>
       </div>
     </header>
 
-    <!-- DUAL POOL SWITCHER -->
+    <!-- DUAL POOL SWITCHER (SYMMETRICAL 2-ROW CARDS) -->
     <nav class="pool-tabs" role="tablist" aria-label="Proxy Pools">
       <button type="button" class="pool-tab active" data-pool="mtproto" role="tab" aria-selected="true">
-        <span class="pool-tab-head">
-          <span class="pill-dot"></span>
-          <span class="pool-tab-title" data-i18n="tab_mtproto">پروکسی تلگرام · MTProto</span>
-          <code class="pool-port mono ltr">:1080</code>
-          <span id="tabCountMt" class="tab-count mono ltr">0/0</span>
+        <span class="pool-tab-row">
+          <span class="pool-tab-head">
+            <span class="pill-dot"></span>
+            <span class="pool-tab-title" data-i18n="tab_mtproto">پروکسی تلگرام · MTProto</span>
+            <code class="pool-port mono ltr">:1080</code>
+          </span>
+          <span id="tabCountMt" class="tab-count mono ltr">0 / 0</span>
         </span>
         <span id="tabMetaMt" class="tab-meta mono ltr">—</span>
       </button>
 
       <button type="button" class="pool-tab web-tab" data-pool="web" role="tab" aria-selected="false">
-        <span class="pool-tab-head">
-          <span class="pill-dot web-dot"></span>
-          <span class="pool-tab-title" data-i18n="tab_web">پروکسی وب و برنامه‌ها · HTTP / SOCKS5 / SOCKS4</span>
-          <code class="pool-port mono ltr">:1081</code>
-          <span id="tabCountWeb" class="tab-count mono ltr">0/0</span>
+        <span class="pool-tab-row">
+          <span class="pool-tab-head">
+            <span class="pill-dot web-dot"></span>
+            <span class="pool-tab-title" data-i18n="tab_web">پروکسی وب · HTTP / SOCKS5 / SOCKS4</span>
+            <code class="pool-port mono ltr">:1081</code>
+          </span>
+          <span id="tabCountWeb" class="tab-count mono ltr">0 / 0</span>
         </span>
         <span id="tabMetaWeb" class="tab-meta mono ltr">—</span>
       </button>
     </nav>
+
+    <!-- LIVE PROBE PROGRESS BANNER -->
+    <section id="probeProgressCard" class="probe-progress-card hidden" aria-live="polite">
+      <div class="probe-progress-head">
+        <div class="probe-progress-title-wrap">
+          <span class="probe-spinner" id="probeSpinner" aria-hidden="true"></span>
+          <span id="probeProgressTitle" class="probe-progress-title">در حال تست پروکسی‌ها...</span>
+        </div>
+        <div class="probe-progress-metrics">
+          <span id="probeCountText" class="probe-metric mono">0 / 0</span>
+          <span class="sep">·</span>
+          <span id="probeRemainText" class="probe-metric">0 باقی‌مانده</span>
+          <span class="sep">·</span>
+          <span id="probeHealthyText" class="probe-metric probe-ok">✓ 0</span>
+          <span class="sep">·</span>
+          <span id="probeFailedText" class="probe-metric probe-fail">✕ 0</span>
+          <span class="sep">·</span>
+          <span id="probeEtaText" class="probe-metric probe-eta">—</span>
+          <span id="probePercentText" class="probe-pct mono ltr">0%</span>
+        </div>
+      </div>
+      <div class="probe-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="probeTrack">
+        <div class="probe-fill" id="probeFill" style="width: 0%;"></div>
+      </div>
+    </section>
 
     <!-- KPI METRIC STRIP -->
     <section class="kpi-grid">
@@ -82,7 +121,7 @@
         <div class="kpi-label" data-i18n="kpi_active_route">مسیر فعال فعلی</div>
         <div class="kpi-value mono ltr" id="kpiPrimaryAddr">—</div>
         <div class="kpi-meta">
-          <span id="kpiPrimaryFlag">🌐</span>
+          <span id="kpiPrimaryCC" class="cc-badge cc-badge-sm hidden">—</span>
           <span class="mono ltr" id="kpiPrimaryPing">— ms</span>
           <span class="sep">·</span>
           <span class="mono ltr" id="kpiPrimaryMode">lowest-ping</span>
@@ -93,9 +132,9 @@
         <div class="kpi-label" data-i18n="kpi_healthy">پروکسی‌های سالم</div>
         <div class="kpi-value mono ltr"><span id="kpiHealthy">0</span><span class="kpi-dim"> / <span id="kpiTotal">0</span></span></div>
         <div class="kpi-meta">
-          <span class="tag-dead" id="kpiDead">0 dead</span>
+          <span class="tag-dead" id="kpiDead">0 خراب</span>
           <span class="sep">·</span>
-          <span id="kpiChecking" class="mono">idle</span>
+          <span id="kpiChecking">آماده</span>
         </div>
       </article>
 
@@ -114,7 +153,7 @@
 
       <article class="kpi-card">
         <div class="kpi-label" data-i18n="kpi_traffic">ترافیک و اتصالات</div>
-        <div class="kpi-value mono ltr"><span id="kpiActiveConns">0</span> <span class="kpi-unit" data-i18n="active_unit">فعال</span></div>
+        <div class="kpi-value"><span id="kpiActiveConns" class="mono ltr">0</span> <span class="kpi-unit" data-i18n="active_unit">فعال</span></div>
         <div class="kpi-meta mono ltr">
           <span id="kpiTotalBytes">0 B</span>
           <span class="sep">·</span>
@@ -128,13 +167,9 @@
       <div class="panel">
         <div class="panel-head">
           <h2 data-i18n="balancer_settings">تنظیمات بالانسر و کیفیت سرعت</h2>
-          <div class="panel-badges">
-            <span class="badge-auto mono ltr" id="autoUpdateBadge" title="Auto-refresh interval">↻ 6h</span>
-            <span class="badge-live" id="sseStatus">LIVE</span>
-          </div>
         </div>
         <div class="controls-row">
-          <div class="control-group">
+          <div class="control-group control-strategy">
             <label data-i18n="mode_label">استراتژی انتخاب پروکسی</label>
             <div class="segmented" role="group">
               <button type="button" class="seg-btn active" data-strategy="lowest-ping" data-i18n="mode_lowest">کمترین پینگ + Failover</button>
@@ -153,12 +188,12 @@
           </div>
 
           <div class="control-group small">
-            <label for="inputTargetSpeed" data-i18n="target_speed_label">هدف سرعت (MB/s)</label>
+            <label for="inputTargetSpeed" data-i18n="target_speed_label">سرعت (MB/s)</label>
             <input id="inputTargetSpeed" type="number" min="0" max="100" step="0.5" value="2.0" class="input mono ltr" />
           </div>
 
           <div class="control-group action-end">
-            <button id="btnSaveRouting" class="btn btn-primary" data-i18n="apply">اعمال تنظیمات</button>
+            <button id="btnSaveRouting" class="btn btn-primary" data-i18n="apply">اعمال</button>
           </div>
         </div>
       </div>
@@ -211,7 +246,7 @@
                 <th id="colTypeHeader" data-i18n="col_type">پروتکل / SNI</th>
                 <th id="colPingHeader" data-i18n="col_ping">پینگ MTProto</th>
                 <th data-i18n="col_speed">سرعت DL / UL</th>
-                <th data-i18n="col_grade">امتیاز / وزن</th>
+                <th data-i18n="col_grade">امتیاز</th>
                 <th data-i18n="col_actions">عملیات</th>
               </tr>
             </thead>
@@ -225,7 +260,7 @@
       <aside class="panel log-panel">
         <div class="panel-head">
           <h2 data-i18n="live_events">رخدادهای زنده (Telemetry)</h2>
-          <span class="mono kpi-dim" id="uptimeDisplay">00:00:00</span>
+          <span class="mono kpi-dim" id="eventCountChip">0</span>
         </div>
         <div id="eventList" class="event-list"></div>
       </aside>
@@ -239,7 +274,7 @@
         <h3 id="importModalTitle" data-i18n="import_title">افزودن لیست پروکسی (تشخیص هوشمند تلگرام و وب)</h3>
         <button class="icon-btn modal-close" data-close="importModal">✕</button>
       </div>
-      <p id="importModalDesc" class="modal-desc" data-i18n="import_desc">لینک‌های tg://proxy و t.me/proxy به‌صورت خودکار وارد پورت 1080 (تلگرام) و لینک‌های tg://socks، socks5://، http:// و ip:port (در تب وب) وارد پورت 1081 (وب و برنامه‌ها) می‌شوند.</p>
+      <p id="importModalDesc" class="modal-desc" data-i18n="import_desc">لینک‌های tg://proxy و t.me/proxy خودکار وارد پورت 1080 (تلگرام) و لینک‌های tg://socks، socks5://، socks4://، http:// و ip:port (در تب وب) وارد پورت 1081 (وب و برنامه‌ها) می‌شوند.</p>
       <textarea id="importTextarea" class="textarea mono ltr" rows="10" placeholder="tg://proxy?server=...&port=443&secret=ee...&#10;tg://socks?server=...&port=1080&user=...&pass=...&#10;socks5://1.2.3.4:1080&#10;socks4://1.2.3.4:4145&#10;http://user:pass@1.2.3.4:8080"></textarea>
       <div class="modal-foot">
         <label class="switch-label">
@@ -267,17 +302,17 @@
           <label for="fetchProxyInput" data-i18n="fetch_proxy_label">پروکسی دریافت (SOCKS5 / HTTP — مثلاً 127.0.0.1:10808، خالی = مستقیم)</label>
           <input id="fetchProxyInput" type="text" class="input mono ltr" value="127.0.0.1:10808" placeholder="127.0.0.1:10808" />
         </div>
-        <div class="control-group" style="width: 155px;">
-          <label for="fetchAutoHoursInput" data-i18n="auto_fetch_hours_label">آپدیت خودکار (ساعت)</label>
+        <div class="control-group" style="width: 175px;">
+          <label for="fetchAutoHoursInput" data-i18n="auto_fetch_hours_label">آپدیت خودکار (ساعت، 0=خاموش)</label>
           <input id="fetchAutoHoursInput" type="number" min="0" max="168" step="1" value="6" class="input mono ltr" />
         </div>
       </div>
-      <textarea id="fetchChannelsTextarea" class="textarea mono ltr" rows="8" placeholder="@ProxyMTProto&#10;https://t.me/s/YourProxyChannel&#10;https://raw.githubusercontent.com/.../proxies.txt"></textarea>
+      <textarea id="fetchChannelsTextarea" class="textarea mono ltr" rows="8" placeholder="@ProxyMTProto&#10;https://t.me/s/YourProxyChannel&#10;https://github.com/Amirwopi/Proxy-Pulse/blob/main/all.txt"></textarea>
       <div id="fetchStatusBox" class="status-box hidden"></div>
       <div class="modal-foot">
         <label class="switch-label">
           <input type="checkbox" id="chkSaveChannels" checked />
-          <span data-i18n="save_channels">ذخیره لیست کانال‌ها در تنظیمات</span>
+          <span data-i18n="save_channels">ذخیره لیست منابع در تنظیمات</span>
         </label>
         <div class="modal-btns">
           <button class="btn btn-ghost modal-close" data-close="fetchModal" data-i18n="cancel">انصراف</button>

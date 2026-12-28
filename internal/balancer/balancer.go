@@ -43,6 +43,20 @@ type DialFunc func(ctx context.Context, proxy mtproto.ProxySpec, dcID int16, cli
 // ProbeFunc abstracts end-to-end MTProto health probing for clean unit testing.
 type ProbeFunc func(ctx context.Context, proxy mtproto.ProxySpec, probeDC int16) (mtproto.ProbeResult, error)
 
+// ProbeProgress reports live completion percentage, remaining count, and ETA
+// during a bulk "Check All" or multi-proxy health probe sweep.
+type ProbeProgress struct {
+	Active     bool    `json:"active"`
+	Total      int     `json:"total"`
+	Completed  int     `json:"completed"`
+	Remaining  int     `json:"remaining"`
+	Healthy    int     `json:"healthy"`
+	Failed     int     `json:"failed"`
+	Percent    float64 `json:"percent"`
+	ElapsedSec float64 `json:"elapsed_sec"`
+	ETASec     int     `json:"eta_sec"`
+}
+
 // StatsSnapshot summarizes global balancer health, speed, country, and traffic telemetry.
 type StatsSnapshot struct {
 	Strategy             config.Strategy `json:"strategy"`
@@ -64,6 +78,7 @@ type StatsSnapshot struct {
 	DegradedProxies      int             `json:"degraded_proxies"`
 	DeadProxies          int             `json:"dead_proxies"`
 	CheckingProxies      int             `json:"checking_proxies"`
+	ProbeProgress        ProbeProgress   `json:"probe_progress"`
 	PrimaryProxyID       string          `json:"primary_proxy_id,omitempty"`
 	PrimaryAddress       string          `json:"primary_address,omitempty"`
 	PrimaryCountryCode   string          `json:"primary_country_code,omitempty"`
@@ -228,6 +243,16 @@ type Balancer struct {
 	lastSampleRX int64
 	liveDLMBps   float64
 	liveULMBps   float64
+
+	// Live bulk-probe progress tracking
+	probeMu         sync.RWMutex
+	probeActive     bool
+	probeTotal      int
+	probeCompleted  int
+	probeHealthy    int
+	probeFailed     int
+	probeStartedAt  time.Time
+	probeFinishedAt time.Time
 
 	// triggerCheck notifies the checker goroutine when new proxies arrive.
 	triggerCheck chan struct{}
@@ -1420,6 +1445,7 @@ func (b *Balancer) Snapshot() Snapshot {
 		NextFetchAt:          nextFetchPtr,
 		ListenAddr:           b.cfg.ListenAddr,
 		TotalProxies:         len(b.entries),
+		ProbeProgress:        b.probeProgressSnapshot(),
 		PrimaryProxyID:       primaryID,
 		ActiveConnections:    b.activeConns.Load(),
 		TotalConnections:     b.totalConns.Load(),

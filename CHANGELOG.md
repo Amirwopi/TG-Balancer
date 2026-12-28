@@ -2,6 +2,17 @@
 
 All notable changes to **TG-Balancer** are documented in this file.
 
+## [v1.0.1] - 2026-12-28
+
+### Added
+- **Real-Time Bulk Probe Progress Bar & ETA:** Clicking **Check All / تست همه** (or running large sweeps) now streams live progress every `500ms` via SSE, displaying completion percentage, tested/remaining counts, healthy/failed totals, and dynamic ETA countdown for both `:1080` and `:1081`.
+- **Full Responsive Mobile & Android WebView Card Mode:** Proxy tables automatically transform into touch-friendly mobile cards on viewports `≤ 680px` with zero horizontal overflow.
+
+### Fixed
+- **Desktop Table Column Clipping:** Optimized `.workspace-grid` and table spacing so all 8 columns and all 5 row action buttons (`★ ↻ ⧉ ⏸ ✕`) stay 100% visible with zero horizontal scrolling on desktop (`1280px`–`1440px+`).
+- **Cross-Platform Country Badges:** Replaced broken Windows flag emoji rendering (`IR IR`, `DE DE`) with crisp monospace ISO-2 badges (`DE`, `IR`, `NL`, `US`) across all platforms.
+- **2-Tier Header, Symmetrical Pool Tabs & Single-Row Controls:** Rebalanced header, dual pool cards, compact scrollable country selector (hiding 0-healthy countries behind a toggle), and localized RTL/LTR KPI strings.
+
 ## [v1.0.0] - 2026-12-28
 
 ### Added

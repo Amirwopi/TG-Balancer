@@ -3,7 +3,7 @@
 
   const I18N = {
     fa: {
-      subtitle: "بالانسر هوشمند دوگانه: تلگرام (:1080) + وب و برنامه‌ها (:1081)",
+      subtitle: "بالانسر هوشمند دوپورت: تلگرام (:1080) + وب و برنامه‌ها (:1081)",
       socks_output: "تلگرام",
       web_output: "وب (HTTP/SOCKS5/4)",
       open_tg: "اتصال به تلگرام",
@@ -11,7 +11,7 @@
       import_proxies: "+ افزودن پروکسی",
       check_all: "تست همه",
       tab_mtproto: "پروکسی تلگرام · MTProto",
-      tab_web: "پروکسی وب و برنامه‌ها · HTTP / SOCKS5 / SOCKS4",
+      tab_web: "پروکسی وب · HTTP / SOCKS5 / SOCKS4",
       kpi_active_route: "مسیر فعال فعلی",
       kpi_healthy: "پروکسی‌های سالم",
       kpi_speed: "سرعت لحظه‌ای دانلود / آپلود",
@@ -22,12 +22,12 @@
       mode_lowest: "کمترین پینگ + Failover",
       mode_topn: "توزیع بین N برتر",
       hysteresis_label: "پایداری (ms)",
-      target_speed_label: "هدف سرعت (MB/s)",
-      apply: "اعمال تنظیمات",
+      target_speed_label: "سرعت (MB/s)",
+      apply: "اعمال",
       country_selector: "انتخاب کشور مسیر خروجی",
       strict_country: "فقط کشورهای انتخابی",
       proxy_pool: "لیست پروکسی‌های MTProto (:1080)",
-      web_proxy_pool: "لیست پروکسی‌های وب HTTP / SOCKS5 / SOCKS4 (:1081)",
+      web_proxy_pool: "لیست پروکسی‌های وب (:1081)",
       filter_all: "همه",
       filter_healthy: "سالم",
       filter_dead: "خراب",
@@ -38,14 +38,14 @@
       col_country: "کشور",
       col_server: "سرور و پورت",
       col_type: "پروتکل / SNI",
-      col_type_web: "پروتکل / احراز هویت",
+      col_type_web: "پروتکل / احراز",
       col_ping: "پینگ MTProto",
       col_ping_web: "پینگ وب (204)",
       col_speed: "سرعت DL / UL",
-      col_grade: "امتیاز / وزن",
+      col_grade: "امتیاز",
       col_actions: "عملیات",
       empty_proxies: "هنوز پروکسی MTProto اضافه نشده است. روی «افزودن پروکسی» یا «دریافت از کانال‌ها» کلیک کنید.",
-      empty_web_proxies: "هنوز پروکسی HTTP/SOCKS5/SOCKS4 برای پورت 1081 پیدا نشده است. روی «دریافت از کانال‌ها» بزنید تا لیست پیش‌فرض Proxy-Pulse دریافت شود یا لینک‌ها را در «افزودن پروکسی» پیست کنید.",
+      empty_web_proxies: "هنوز پروکسی وب برای پورت 1081 پیدا نشده است. روی «دریافت از کانال‌ها» بزنید یا لیست پروکسی‌ها را اضافه کنید.",
       live_events: "رخدادهای زنده (Telemetry)",
       import_title: "افزودن لیست پروکسی (تشخیص هوشمند تلگرام و وب)",
       import_desc: "لینک‌های tg://proxy و t.me/proxy خودکار وارد پورت 1080 (تلگرام) و لینک‌های tg://socks، socks5://، socks4://، http:// و ip:port (در تب وب) وارد پورت 1081 (وب و برنامه‌ها) می‌شوند.",
@@ -66,7 +66,7 @@
       saved: "تنظیمات ذخیره و اعمال شد",
     },
     en: {
-      subtitle: "Smart Dual-Pool Balancer: Telegram (:1080) + Web & Apps (:1081)",
+      subtitle: "Smart Dual-Port Balancer: Telegram (:1080) + Web & Apps (:1081)",
       socks_output: "Telegram",
       web_output: "Web (HTTP/SOCKS5/4)",
       open_tg: "Open in Telegram",
@@ -74,7 +74,7 @@
       import_proxies: "+ Add Proxies",
       check_all: "Check All",
       tab_mtproto: "Telegram Pool · MTProto",
-      tab_web: "Web & Apps Pool · HTTP / SOCKS5 / SOCKS4",
+      tab_web: "Web Pool · HTTP / SOCKS5 / SOCKS4",
       kpi_active_route: "Active Primary Route",
       kpi_healthy: "Healthy Proxies",
       kpi_speed: "Live Download / Upload",
@@ -85,12 +85,12 @@
       mode_lowest: "Lowest-Ping + Failover",
       mode_topn: "Top-N Weighted Pool",
       hysteresis_label: "Hysteresis (ms)",
-      target_speed_label: "Speed Target (MB/s)",
+      target_speed_label: "Speed (MB/s)",
       apply: "Apply",
       country_selector: "Route Country Selector",
       strict_country: "Strict Country Match",
       proxy_pool: "MTProto Proxy Pool (:1080)",
-      web_proxy_pool: "Web HTTP / SOCKS5 / SOCKS4 Proxy Pool (:1081)",
+      web_proxy_pool: "Web Proxy Pool (:1081)",
       filter_all: "All",
       filter_healthy: "Healthy",
       filter_dead: "Dead",
@@ -105,7 +105,7 @@
       col_ping: "MTProto Ping",
       col_ping_web: "Web Ping (204)",
       col_speed: "DL / UL Speed",
-      col_grade: "Grade / Weight",
+      col_grade: "Grade",
       col_actions: "Actions",
       empty_proxies: "No MTProto proxies loaded yet. Click '+ Add Proxies' or 'Fetch Sources' to begin.",
       empty_web_proxies: "No HTTP/SOCKS5/SOCKS4 web proxies for port 1081 yet. Click 'Fetch Sources' to pull the default Proxy-Pulse list or paste proxies via '+ Add Proxies'.",
@@ -139,8 +139,11 @@
   let searchQuery = "";
   let selectedStrategy = "lowest-ping";
   let selectedCountries = new Set();
+  let showDeadCountries = false;
   let formHydratedForPool = null;
   let tableRenderLimit = 200;
+  let optimisticCheckPool = null;
+  let optimisticCheckUntil = 0;
   let events = [];
 
   const $ = (id) => document.getElementById(id);
@@ -155,6 +158,17 @@
 
   function apiBase() {
     return activePool === "web" ? "/api/web" : "/api";
+  }
+
+  function formatETA(sec) {
+    const s = Math.max(0, Math.round(Number(sec || 0)));
+    if (s <= 0) return lang === "fa" ? "در حال اتمام..." : "finishing...";
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    if (m > 0) {
+      return lang === "fa" ? `حدود ${m} دقیقه و ${r} ثانیه مانده` : `~${m}m ${r}s left`;
+    }
+    return lang === "fa" ? `حدود ${r} ثانیه مانده` : `~${r}s left`;
   }
 
   function applyPoolChrome() {
@@ -196,6 +210,7 @@
       node.setAttribute("placeholder", t(node.getAttribute("data-i18n-placeholder")));
     });
     applyPoolChrome();
+    renderStats();
     renderCountries();
     renderTable();
   }
@@ -262,6 +277,87 @@
     }
   }
 
+  function renderProbeProgress(st) {
+    const card = $("probeProgressCard");
+    const btn = $("btnCheckAll");
+    const pp = st && st.probe_progress ? st.probe_progress : null;
+    const isOptimistic = optimisticCheckPool === activePool && Date.now() < optimisticCheckUntil;
+
+    const hasReal = Boolean(pp && pp.total > 0);
+    if (!hasReal && !isOptimistic) {
+      card.classList.add("hidden");
+      card.classList.remove("completed");
+      btn.disabled = false;
+      btn.textContent = t("check_all");
+      return;
+    }
+
+    if (hasReal && pp.active) {
+      optimisticCheckPool = null;
+    }
+
+    card.classList.remove("hidden");
+    const poolLabel = activePool === "web"
+      ? (lang === "fa" ? "پروکسی‌های وب (:1081)" : "Web proxies (:1081)")
+      : (lang === "fa" ? "پروکسی‌های تلگرام (:1080)" : "Telegram proxies (:1080)");
+
+    if (!hasReal && isOptimistic) {
+      card.classList.remove("completed");
+      const totalEst = st ? (st.enabled_proxies || st.total_proxies || 0) : 0;
+      $("probeProgressTitle").textContent = lang === "fa"
+        ? `در حال شروع تست ${poolLabel}...`
+        : `Starting probe of ${poolLabel}...`;
+      $("probeCountText").textContent = `0 / ${totalEst}`;
+      $("probeRemainText").textContent = lang === "fa" ? `${totalEst} باقی‌مانده` : `${totalEst} remaining`;
+      $("probeHealthyText").textContent = lang === "fa" ? "✓ 0 سالم" : "✓ 0 healthy";
+      $("probeFailedText").textContent = lang === "fa" ? "✕ 0 خراب" : "✕ 0 failed";
+      $("probeEtaText").textContent = lang === "fa" ? "محاسبه زمان..." : "calculating...";
+      $("probePercentText").textContent = "0%";
+      $("probeFill").style.width = "4%";
+      $("probeTrack").setAttribute("aria-valuenow", "0");
+      btn.disabled = true;
+      btn.textContent = lang === "fa" ? "↻ در حال شروع..." : "↻ Starting...";
+      return;
+    }
+
+    const pct = Math.min(100, Math.max(0, Number(pp.percent || 0)));
+    const pctText = `${Math.round(pct)}%`;
+
+    if (pp.active) {
+      card.classList.remove("completed");
+      $("probeProgressTitle").textContent = lang === "fa"
+        ? `در حال تست ${poolLabel}...`
+        : `Probing ${poolLabel}...`;
+      $("probeEtaText").textContent = formatETA(pp.eta_sec);
+      btn.disabled = true;
+      btn.textContent = lang === "fa" ? `↻ در حال تست ${pctText}` : `↻ Probing ${pctText}`;
+    } else {
+      card.classList.add("completed");
+      $("probeProgressTitle").textContent = lang === "fa"
+        ? `✓ تست ${poolLabel} کامل شد`
+        : `✓ Finished probing ${poolLabel}`;
+      $("probeEtaText").textContent = lang === "fa"
+        ? `زمان کل: ${Number(pp.elapsed_sec || 0).toFixed(1)} ثانیه`
+        : `Completed in ${Number(pp.elapsed_sec || 0).toFixed(1)}s`;
+      btn.disabled = false;
+      btn.textContent = t("check_all");
+    }
+
+    $("probeCountText").textContent = `${pp.completed} / ${pp.total}`;
+    $("probeRemainText").textContent = lang === "fa"
+      ? `${pp.remaining} باقی‌مانده`
+      : `${pp.remaining} left`;
+    $("probeHealthyText").textContent = lang === "fa"
+      ? `✓ ${pp.healthy} سالم`
+      : `✓ ${pp.healthy} ok`;
+    $("probeFailedText").textContent = lang === "fa"
+      ? `✕ ${pp.failed} خراب`
+      : `✕ ${pp.failed} fail`;
+    $("probePercentText").textContent = pctText;
+    $("probeFill").style.width = `${Math.max(pct, pp.active ? 3 : 100)}%`;
+    $("probeTrack").setAttribute("aria-valuenow", String(Math.round(pct)));
+  }
+
   function renderGlobalBar() {
     const ms = mtState.stats;
     if (ms) {
@@ -273,9 +369,10 @@
       $("tgDeepLink").href = `tg://socks?server=${encodeURIComponent(host === "0.0.0.0" ? "127.0.0.1" : host)}&port=${encodeURIComponent(port)}`;
       $("uptimeDisplay").textContent = formatUptime(ms.uptime_seconds || 0);
 
-      $("tabCountMt").textContent = `${ms.healthy_proxies ?? 0}/${ms.total_proxies ?? 0}`;
+      $("tabCountMt").textContent = `${ms.healthy_proxies ?? 0} / ${ms.total_proxies ?? 0}`;
+      const cc = ms.primary_country_code ? `[${ms.primary_country_code}] ` : "";
       $("tabMetaMt").textContent = ms.primary_address
-        ? `${ms.primary_country_flag || "🌐"} ${ms.primary_address} · ${ms.primary_rtt_ms > 0 ? Math.round(ms.primary_rtt_ms) + "ms" : "—"}`
+        ? `${cc}${ms.primary_address} · ${ms.primary_rtt_ms > 0 ? Math.round(ms.primary_rtt_ms) + "ms" : "—"}`
         : "—";
     }
 
@@ -284,12 +381,14 @@
     $("webEndpointPill").classList.toggle("hidden", !webEnabled);
     if (webEnabled) {
       $("webListenAddr").textContent = ws.listen_addr;
-      $("tabCountWeb").textContent = `${ws.healthy_proxies ?? 0}/${ws.total_proxies ?? 0}`;
+      $("tabCountWeb").textContent = `${ws.healthy_proxies ?? 0} / ${ws.total_proxies ?? 0}`;
+      const cc = ws.primary_country_code ? `[${ws.primary_country_code}] ` : "";
+      const sc = ws.primary_scheme ? `${ws.primary_scheme.toUpperCase()} ` : "";
       $("tabMetaWeb").textContent = ws.primary_address
-        ? `${ws.primary_country_flag || "🌐"} ${(ws.primary_scheme || "").toUpperCase()} ${ws.primary_address} · ${ws.primary_rtt_ms > 0 ? Math.round(ws.primary_rtt_ms) + "ms" : "—"}`
+        ? `${cc}${sc}${ws.primary_address} · ${ws.primary_rtt_ms > 0 ? Math.round(ws.primary_rtt_ms) + "ms" : "—"}`
         : "—";
     } else {
-      $("tabCountWeb").textContent = "0/0";
+      $("tabCountWeb").textContent = "0 / 0";
       $("tabMetaWeb").textContent = "—";
     }
   }
@@ -297,14 +396,16 @@
   function renderStats() {
     renderGlobalBar();
     const st = currentPoolState().stats;
+    renderProbeProgress(st);
+
     if (!st) {
       $("kpiPrimaryAddr").textContent = "—";
-      $("kpiPrimaryFlag").textContent = "🌐";
+      $("kpiPrimaryCC").classList.add("hidden");
       $("kpiPrimaryPing").textContent = "— ms";
       $("kpiHealthy").textContent = "0";
       $("kpiTotal").textContent = "0";
-      $("kpiDead").textContent = "0 dead";
-      $("kpiChecking").textContent = "idle";
+      $("kpiDead").textContent = lang === "fa" ? "0 خراب" : "0 dead";
+      $("kpiChecking").textContent = lang === "fa" ? "آماده" : "idle";
       $("kpiLiveDL").textContent = "0.00";
       $("kpiLiveUL").textContent = "0.00";
       $("kpiActiveConns").textContent = "0";
@@ -315,14 +416,24 @@
 
     const prefix = activePool === "web" && st.primary_scheme ? `${st.primary_scheme.toUpperCase()} ` : "";
     $("kpiPrimaryAddr").textContent = st.primary_address ? `${prefix}${st.primary_address}` : "—";
-    $("kpiPrimaryFlag").textContent = st.primary_country_flag || "🌐";
+    const ccEl = $("kpiPrimaryCC");
+    if (st.primary_country_code) {
+      ccEl.textContent = st.primary_country_code;
+      ccEl.classList.remove("hidden");
+    } else {
+      ccEl.classList.add("hidden");
+    }
     $("kpiPrimaryPing").textContent = st.primary_rtt_ms > 0 ? `${st.primary_rtt_ms.toFixed(0)} ms` : "— ms";
     $("kpiPrimaryMode").textContent = st.strategy === "top-n-weighted" ? `top-${st.top_n} weighted` : "lowest-ping";
 
     $("kpiHealthy").textContent = st.healthy_proxies ?? 0;
     $("kpiTotal").textContent = st.total_proxies ?? 0;
-    $("kpiDead").textContent = `${st.dead_proxies ?? 0} dead`;
-    $("kpiChecking").textContent = st.checking_proxies > 0 ? `probing ${st.checking_proxies}...` : "idle";
+    const deadN = st.dead_proxies ?? 0;
+    const chkN = st.checking_proxies ?? 0;
+    $("kpiDead").textContent = lang === "fa" ? `${deadN} خراب` : `${deadN} dead`;
+    $("kpiChecking").textContent = chkN > 0
+      ? (lang === "fa" ? `${chkN} در حال تست` : `${chkN} probing`)
+      : (lang === "fa" ? "آماده" : "idle");
 
     $("kpiLiveDL").textContent = Number(st.live_download_mbps || 0).toFixed(2);
     $("kpiLiveUL").textContent = Number(st.live_upload_mbps || 0).toFixed(2);
@@ -356,7 +467,7 @@
     const allBtn = document.createElement("button");
     allBtn.type = "button";
     allBtn.className = "country-pill" + (selectedCountries.size === 0 ? " selected" : "");
-    allBtn.textContent = `🌐 ${t("all_countries")}`;
+    allBtn.textContent = t("all_countries");
     allBtn.addEventListener("click", () => {
       selectedCountries.clear();
       saveCountries();
@@ -373,20 +484,28 @@
       return;
     }
 
-    for (const c of list) {
+    const activeList = list.filter((c) => c.healthy > 0 || selectedCountries.has(c.code));
+    const deadOnly = list.filter((c) => c.healthy === 0 && !selectedCountries.has(c.code));
+    const visible = (showDeadCountries || activeList.length === 0) ? list : activeList;
+
+    for (const c of visible) {
       const pill = document.createElement("button");
       pill.type = "button";
       const isSel = selectedCountries.has(c.code);
       pill.className = "country-pill" + (isSel ? " selected" : "");
-      pill.title = c.name || c.code;
+      pill.title = c.name ? `${c.name} (${c.code})` : c.code;
 
-      const label = document.createElement("span");
-      label.textContent = `${c.flag} ${c.code}`;
+      const cc = document.createElement("span");
+      cc.className = "cc-badge cc-badge-sm";
+      cc.textContent = c.code;
+
       const meta = document.createElement("span");
       meta.className = "c-meta ltr";
-      meta.textContent = c.best_rtt_ms > 0 ? `${c.healthy}/${c.total} · ${Math.round(c.best_rtt_ms)}ms` : `${c.healthy}/${c.total}`;
+      meta.textContent = c.best_rtt_ms > 0
+        ? `${c.healthy}/${c.total} · ${Math.round(c.best_rtt_ms)}ms`
+        : `${c.healthy}/${c.total}`;
 
-      pill.append(label, meta);
+      pill.append(cc, meta);
       pill.addEventListener("click", () => {
         if (selectedCountries.has(c.code)) {
           selectedCountries.delete(c.code);
@@ -396,6 +515,20 @@
         saveCountries();
       });
       bar.appendChild(pill);
+    }
+
+    if (deadOnly.length > 0 && activeList.length > 0) {
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "country-pill muted-pill";
+      toggle.textContent = showDeadCountries
+        ? (lang === "fa" ? "مخفی کردن خراب‌ها" : "Hide empty")
+        : (lang === "fa" ? `+${deadOnly.length} کشور دیگر` : `+${deadOnly.length} more`);
+      toggle.addEventListener("click", () => {
+        showDeadCountries = !showDeadCountries;
+        renderCountries();
+      });
+      bar.appendChild(toggle);
     }
   }
 
@@ -462,6 +595,7 @@
 
       // 1. Status
       const tdStatus = document.createElement("td");
+      tdStatus.className = "cell-status";
       const badge = document.createElement("span");
       badge.className = `status-badge status-${p.status}`;
       const dot = document.createElement("span");
@@ -478,39 +612,45 @@
         tdStatus.appendChild(errSpan);
       }
 
-      // 2. Country
+      // 2. Country (Crisp ISO-2 badge + country name — zero broken Windows flag emojis)
       const tdCountry = document.createElement("td");
-      const cMain = document.createElement("span");
-      cMain.textContent = `${p.country_flag || "🌐"} ${p.country_code || "—"}`;
-      tdCountry.appendChild(cMain);
+      tdCountry.className = "cell-country";
+      const ccChip = document.createElement("span");
+      ccChip.className = "cc-badge";
+      ccChip.textContent = p.country_code || "—";
+      tdCountry.appendChild(ccChip);
       if (p.country_name) {
         const cSub = document.createElement("span");
         cSub.className = "subtext";
+        cSub.title = p.country_name;
         cSub.textContent = p.country_name;
         tdCountry.appendChild(cSub);
       }
 
       // 3. Server:Port + Source Channel Label
       const tdAddr = document.createElement("td");
+      tdAddr.className = "cell-server";
       const addrCode = document.createElement("span");
-      addrCode.className = "mono ltr";
-      addrCode.style.fontWeight = "600";
+      addrCode.className = "mono ltr addr-main";
+      addrCode.title = p.address;
       addrCode.textContent = p.address;
       tdAddr.appendChild(addrCode);
       const addrMetaParts = [];
       if (p.label) addrMetaParts.push(p.label);
       if (p.active_conns > 0 || p.total_conns > 0) {
-        addrMetaParts.push(`conns: ${p.active_conns}/${p.total_conns}`);
+        addrMetaParts.push(`conns ${p.active_conns}/${p.total_conns}`);
       }
       if (addrMetaParts.length > 0) {
         const cSub = document.createElement("span");
         cSub.className = "subtext mono ltr";
+        cSub.title = addrMetaParts.join(" · ");
         cSub.textContent = addrMetaParts.join(" · ");
         tdAddr.appendChild(cSub);
       }
 
       // 4. Protocol / SNI or Auth
       const tdProto = document.createElement("td");
+      tdProto.className = "cell-proto";
       const protoPill = document.createElement("span");
       if (isWeb) {
         const sc = p.scheme === "http" ? "http" : p.scheme === "socks4" ? "socks4" : "socks5";
@@ -523,16 +663,18 @@
         tdProto.appendChild(authSub);
       } else {
         protoPill.className = `proto-pill proto-${p.secret_type}`;
-        protoPill.textContent = p.secret_type === "faketls" ? "Fake-TLS (ee)" : p.secret_type === "dd" ? "Padded (dd)" : "Plain";
+        protoPill.textContent = p.secret_type === "faketls" ? "Fake-TLS" : p.secret_type === "dd" ? "Padded" : "Plain";
         tdProto.appendChild(protoPill);
         const sniSub = document.createElement("span");
         sniSub.className = "subtext mono ltr";
+        sniSub.title = p.cloak_host || p.masked_secret;
         sniSub.textContent = p.cloak_host || p.masked_secret;
         tdProto.appendChild(sniSub);
       }
 
       // 5. Ping + Bar
       const tdPing = document.createElement("td");
+      tdPing.className = "cell-ping";
       const wrap = document.createElement("div");
       wrap.className = "ping-bar-wrap mono ltr";
       const rtt = Number(p.rtt_ms || 0);
@@ -565,11 +707,11 @@
 
       // 6. Download / Upload Speed
       const tdSpeed = document.createElement("td");
-      tdSpeed.className = "mono ltr";
+      tdSpeed.className = "cell-speed mono ltr";
       const dl = Number(p.download_mbps || 0);
       const ul = Number(p.upload_mbps || 0);
       const spMain = document.createElement("div");
-      spMain.style.fontSize = "12px";
+      spMain.style.fontSize = "11.5px";
       const spDL = document.createElement("span");
       spDL.className = "dl-col";
       spDL.textContent = dl > 0 ? `↓${dl.toFixed(2)}` : "↓—";
@@ -586,6 +728,7 @@
 
       // 7. Grade & Weight
       const tdGrade = document.createElement("td");
+      tdGrade.className = "cell-grade";
       const g = p.grade || "-";
       const gBadge = document.createElement("span");
       const gCls = g === "A+" ? "aplus" : g === "A" ? "a" : g === "B" ? "b" : g === "C" ? "c" : "none";
@@ -595,12 +738,13 @@
       if (p.in_active_pool && p.weight_pct > 0) {
         const wSub = document.createElement("span");
         wSub.className = "subtext mono ltr";
-        wSub.textContent = `${p.weight_pct.toFixed(1)}% weight`;
+        wSub.textContent = `${p.weight_pct.toFixed(0)}%`;
         tdGrade.appendChild(wSub);
       }
 
-      // 8. Actions
+      // 8. Actions (All 5 buttons compact & always visible!)
       const tdAct = document.createElement("td");
+      tdAct.className = "cell-actions";
       const actWrap = document.createElement("div");
       actWrap.className = "row-actions";
 
@@ -675,6 +819,9 @@
     const list = $("eventList");
     list.replaceChildren();
     const recent = events.slice(-60).reverse();
+    const cnt = $("eventCountChip");
+    if (cnt) cnt.textContent = String(events.length);
+
     for (const ev of recent) {
       const item = document.createElement("div");
       item.className = `event-item ${ev.level || "info"}`;
@@ -743,6 +890,7 @@
     if (next === activePool) return;
     activePool = next;
     tableRenderLimit = 200;
+    showDeadCountries = false;
     localStorage.setItem("tgbalancer_pool", activePool);
     applyPoolChrome();
     hydrateFormFromStats(currentPoolState().stats, true);
@@ -839,6 +987,9 @@
 
   $("btnCheckAll").addEventListener("click", async () => {
     try {
+      optimisticCheckPool = activePool;
+      optimisticCheckUntil = Date.now() + 8000;
+      renderProbeProgress(currentPoolState().stats);
       await api(`${apiBase()}/proxies/check-all`, { method: "POST" });
       showToast(
         lang === "fa"
@@ -849,7 +1000,10 @@
           ? "Probing all Web proxies (:1081)..."
           : "Probing all Telegram proxies (:1080)..."
       );
+      setTimeout(refreshSnapshots, 400);
     } catch (err) {
+      optimisticCheckPool = null;
+      renderProbeProgress(currentPoolState().stats);
       showToast(err.message);
     }
   });

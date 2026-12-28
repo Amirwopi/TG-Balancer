@@ -183,8 +183,11 @@ func (s *Server) handleEventsSSE(w http.ResponseWriter, r *http.Request) {
 	ch, unsub := s.bal.Events().Subscribe()
 	defer unsub()
 
-	snapTicker := time.NewTicker(2 * time.Second)
+	// Tick every 500ms so active probe progress bars stream smoothly, while keeping
+	// idle updates lightweight (every 4th tick = 2s).
+	snapTicker := time.NewTicker(500 * time.Millisecond)
 	defer snapTicker.Stop()
+	tickCount := 0
 
 	for {
 		select {
@@ -198,11 +201,23 @@ func (s *Server) handleEventsSSE(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		case <-snapTicker.C:
-			if !sendEvent("snapshot", s.bal.Snapshot()) {
+			tickCount++
+			mtSnap := s.bal.Snapshot()
+			var webSnap webproxy.Snapshot
+			webActive := false
+			if s.webBal != nil {
+				webSnap = s.webBal.Snapshot()
+				webActive = webSnap.Stats.ProbeProgress.Active || webSnap.Stats.ProbeProgress.Total > 0
+			}
+			mtActive := mtSnap.Stats.ProbeProgress.Active || mtSnap.Stats.ProbeProgress.Total > 0
+			if !mtActive && !webActive && tickCount%4 != 0 {
+				continue
+			}
+			if !sendEvent("snapshot", mtSnap) {
 				return
 			}
 			if s.webBal != nil {
-				if !sendEvent("web_snapshot", s.webBal.Snapshot()) {
+				if !sendEvent("web_snapshot", webSnap) {
 					return
 				}
 			}

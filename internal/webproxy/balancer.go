@@ -118,38 +118,39 @@ type ProxySnapshot struct {
 
 // StatsSnapshot summarizes global web balancer telemetry for port 1081.
 type StatsSnapshot struct {
-	ListenAddr           string          `json:"listen_addr"`
-	Strategy             config.Strategy `json:"strategy"`
-	TopN                 int             `json:"top_n"`
-	HysteresisMs         int             `json:"hysteresis_ms"`
-	RaceDelayMs          int             `json:"race_delay_ms"`
-	TargetSpeedMBps      float64         `json:"target_speed_mbps"`
-	PreferredCountries   []string        `json:"preferred_countries"`
-	StrictCountryFilter  bool            `json:"strict_country_filter"`
-	FetchProxy           string          `json:"fetch_proxy,omitempty"`
-	WebSources           []string        `json:"web_sources,omitempty"`
-	AutoFetchIntervalMin int             `json:"auto_fetch_interval_min"`
-	LastFetchAt          *time.Time      `json:"last_fetch_at,omitempty"`
-	NextFetchAt          *time.Time      `json:"next_fetch_at,omitempty"`
-	TotalProxies         int             `json:"total_proxies"`
-	EnabledProxies       int             `json:"enabled_proxies"`
-	HealthyProxies       int             `json:"healthy_proxies"`
-	DegradedProxies      int             `json:"degraded_proxies"`
-	DeadProxies          int             `json:"dead_proxies"`
-	CheckingProxies      int             `json:"checking_proxies"`
-	PrimaryProxyID       string          `json:"primary_proxy_id,omitempty"`
-	PrimaryAddress       string          `json:"primary_address,omitempty"`
-	PrimaryScheme        Scheme          `json:"primary_scheme,omitempty"`
-	PrimaryCountryCode   string          `json:"primary_country_code,omitempty"`
-	PrimaryCountryFlag   string          `json:"primary_country_flag,omitempty"`
-	PrimaryRTTMs         float64         `json:"primary_rtt_ms"`
-	ActiveConnections    int64           `json:"active_connections"`
-	TotalConnections     int64           `json:"total_connections"`
-	TotalFailovers       int64           `json:"total_failovers"`
-	TotalBytesTX         int64           `json:"total_bytes_tx"`
-	TotalBytesRX         int64           `json:"total_bytes_rx"`
-	LiveDownloadMBps     float64         `json:"live_download_mbps"`
-	LiveUploadMBps       float64         `json:"live_upload_mbps"`
+	ListenAddr           string                 `json:"listen_addr"`
+	Strategy             config.Strategy        `json:"strategy"`
+	TopN                 int                    `json:"top_n"`
+	HysteresisMs         int                    `json:"hysteresis_ms"`
+	RaceDelayMs          int                    `json:"race_delay_ms"`
+	TargetSpeedMBps      float64                `json:"target_speed_mbps"`
+	PreferredCountries   []string               `json:"preferred_countries"`
+	StrictCountryFilter  bool                   `json:"strict_country_filter"`
+	FetchProxy           string                 `json:"fetch_proxy,omitempty"`
+	WebSources           []string               `json:"web_sources,omitempty"`
+	AutoFetchIntervalMin int                    `json:"auto_fetch_interval_min"`
+	LastFetchAt          *time.Time             `json:"last_fetch_at,omitempty"`
+	NextFetchAt          *time.Time             `json:"next_fetch_at,omitempty"`
+	TotalProxies         int                    `json:"total_proxies"`
+	EnabledProxies       int                    `json:"enabled_proxies"`
+	HealthyProxies       int                    `json:"healthy_proxies"`
+	DegradedProxies      int                    `json:"degraded_proxies"`
+	DeadProxies          int                    `json:"dead_proxies"`
+	CheckingProxies      int                    `json:"checking_proxies"`
+	ProbeProgress        balancer.ProbeProgress `json:"probe_progress"`
+	PrimaryProxyID       string                 `json:"primary_proxy_id,omitempty"`
+	PrimaryAddress       string                 `json:"primary_address,omitempty"`
+	PrimaryScheme        Scheme                 `json:"primary_scheme,omitempty"`
+	PrimaryCountryCode   string                 `json:"primary_country_code,omitempty"`
+	PrimaryCountryFlag   string                 `json:"primary_country_flag,omitempty"`
+	PrimaryRTTMs         float64                `json:"primary_rtt_ms"`
+	ActiveConnections    int64                  `json:"active_connections"`
+	TotalConnections     int64                  `json:"total_connections"`
+	TotalFailovers       int64                  `json:"total_failovers"`
+	TotalBytesTX         int64                  `json:"total_bytes_tx"`
+	TotalBytesRX         int64                  `json:"total_bytes_rx"`
+	LiveDownloadMBps     float64                `json:"live_download_mbps"`
+	LiveUploadMBps       float64                `json:"live_upload_mbps"`
 }
 
 // Snapshot bundles stats, country pills, and sorted web proxies atomically.
@@ -273,6 +274,15 @@ type Balancer struct {
 	lastSampleRX int64
 	liveDLMBps   float64
 	liveULMBps   float64
+
+	probeMu         sync.RWMutex
+	probeActive     bool
+	probeTotal      int
+	probeCompleted  int
+	probeHealthy    int
+	probeFailed     int
+	probeStartedAt  time.Time
+	probeFinishedAt time.Time
 
 	triggerCheck chan struct{}
 	triggerGeo   chan struct{}
@@ -1330,7 +1340,7 @@ func (b *Balancer) CheckAll(ctx context.Context) {
 		}
 	}
 	b.mu.RUnlock()
-	b.checkIDs(ctx, ids)
+	b.checkIDs(ctx, ids, true)
 }
 
 func (b *Balancer) CheckOne(ctx context.Context, id string) bool {
@@ -1340,7 +1350,7 @@ func (b *Balancer) CheckOne(ctx context.Context, id string) bool {
 	if !ok {
 		return false
 	}
-	b.checkIDs(ctx, []string{id})
+	b.checkIDs(ctx, []string{id}, false)
 	return true
 }
 
@@ -1359,11 +1369,11 @@ func (b *Balancer) checkDue(ctx context.Context) {
 	}
 	b.mu.RUnlock()
 	if len(due) > 0 {
-		b.checkIDs(ctx, due)
+		b.checkIDs(ctx, due, len(due) >= 15)
 	}
 }
 
-func (b *Balancer) checkIDs(ctx context.Context, ids []string) {
+func (b *Balancer) checkIDs(ctx context.Context, ids []string, trackProgress bool) {
 	if len(ids) == 0 || ctx.Err() != nil {
 		return
 	}
@@ -1372,6 +1382,11 @@ func (b *Balancer) checkIDs(ctx context.Context, ids []string) {
 	b.mu.RUnlock()
 	if len(ids) > 100 {
 		concurrency = min(max(concurrency*2, 48), 64)
+	}
+
+	if trackProgress {
+		b.startProbeBatch(len(ids))
+		defer b.finishProbeBatch()
 	}
 
 	sem := make(chan struct{}, concurrency)
@@ -1390,18 +1405,91 @@ loop:
 		go func(pid string) {
 			defer wg.Done()
 			defer func() { <-sem }()
-			b.probeSingle(ctx, pid)
+			ok := b.probeSingle(ctx, pid)
+			if trackProgress {
+				b.recordProbeBatchItem(ok)
+			}
 		}(id)
 	}
 	wg.Wait()
 }
 
-func (b *Balancer) probeSingle(ctx context.Context, id string) {
+func (b *Balancer) startProbeBatch(total int) {
+	b.probeMu.Lock()
+	b.probeActive = true
+	b.probeTotal = total
+	b.probeCompleted = 0
+	b.probeHealthy = 0
+	b.probeFailed = 0
+	b.probeStartedAt = time.Now()
+	b.probeFinishedAt = time.Time{}
+	b.probeMu.Unlock()
+}
+
+func (b *Balancer) recordProbeBatchItem(healthy bool) {
+	b.probeMu.Lock()
+	b.probeCompleted++
+	if healthy {
+		b.probeHealthy++
+	} else {
+		b.probeFailed++
+	}
+	b.probeMu.Unlock()
+}
+
+func (b *Balancer) finishProbeBatch() {
+	b.probeMu.Lock()
+	b.probeActive = false
+	b.probeFinishedAt = time.Now()
+	b.probeMu.Unlock()
+}
+
+func (b *Balancer) probeProgressSnapshot() balancer.ProbeProgress {
+	b.probeMu.RLock()
+	defer b.probeMu.RUnlock()
+
+	if b.probeTotal <= 0 {
+		return balancer.ProbeProgress{}
+	}
+	if !b.probeActive && !b.probeFinishedAt.IsZero() && time.Since(b.probeFinishedAt) > 5*time.Second {
+		return balancer.ProbeProgress{}
+	}
+	completed := min(b.probeCompleted, b.probeTotal)
+	remaining := max(b.probeTotal-completed, 0)
+	pct := math.Round((float64(completed)/float64(b.probeTotal))*1000) / 10
+	elapsed := time.Since(b.probeStartedAt).Seconds()
+	if !b.probeActive && !b.probeFinishedAt.IsZero() {
+		elapsed = b.probeFinishedAt.Sub(b.probeStartedAt).Seconds()
+		pct = 100
+		remaining = 0
+	}
+	eta := 0
+	if b.probeActive && remaining > 0 {
+		if completed > 0 && elapsed > 0.1 {
+			eta = int(math.Ceil((elapsed / float64(completed)) * float64(remaining)))
+		} else {
+			eta = max(int(math.Ceil(float64(remaining)/48.0*2.0)), 1)
+		}
+	}
+	return balancer.ProbeProgress{
+		Active:     b.probeActive,
+		Total:      b.probeTotal,
+		Completed:  completed,
+		Remaining:  remaining,
+		Healthy:    b.probeHealthy,
+		Failed:     b.probeFailed,
+		Percent:    pct,
+		ElapsedSec: math.Round(elapsed*10) / 10,
+		ETASec:     eta,
+	}
+}
+
+func (b *Balancer) probeSingle(ctx context.Context, id string) bool {
 	b.mu.Lock()
 	e, ok := b.entries[id]
 	if !ok || !e.Enabled || e.Checking {
 		b.mu.Unlock()
-		return
+		return false
 	}
 	e.Checking = true
 	spec := e.Spec
@@ -1418,12 +1506,12 @@ func (b *Balancer) probeSingle(ctx context.Context, id string) {
 	e, ok = b.entries[id]
 	if !ok {
 		b.mu.Unlock()
-		return
+		return false
 	}
 	e.Checking = false
 	if !e.Enabled {
 		b.mu.Unlock()
-		return
+		return false
 	}
 	prev := e.Status
 	e.LastChecked = now
@@ -1448,7 +1536,7 @@ func (b *Balancer) probeSingle(ctx context.Context, id string) {
 			b.activePrimaryID = ""
 		}
 		b.mu.Unlock()
-		return
+		return false
 	}
 
 	rttMs := float64(res.RTT.Microseconds()) / 1000.0
@@ -1488,6 +1576,7 @@ func (b *Balancer) probeSingle(ctx context.Context, id string) {
 			Message: fmt.Sprintf("Web proxy %s (%s) healthy (%.0fms)", spec.Address(), spec.Scheme, rttMs),
 		})
 	}
+	return true
 }
 
 func (b *Balancer) sampleSpeed() (float64, float64) {
@@ -1588,6 +1677,7 @@ func (b *Balancer) Snapshot() Snapshot {
 		LastFetchAt:          lastFetchPtr,
 		NextFetchAt:          nextFetchPtr,
 		TotalProxies:         len(b.entries),
+		ProbeProgress:        b.probeProgressSnapshot(),
 		PrimaryProxyID:       primaryID,
 		ActiveConnections:    b.activeConns.Load(),
 		TotalConnections:     b.totalConns.Load(),

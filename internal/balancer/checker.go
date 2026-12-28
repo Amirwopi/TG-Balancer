@@ -225,7 +225,7 @@ func (b *Balancer) CheckAll(ctx context.Context) {
 	}
 	b.mu.RUnlock()
 
-	b.checkIDs(ctx, ids)
+	b.checkIDs(ctx, ids, true)
 }
 
 // CheckOne probes a single proxy by ID and returns true if it existed.
@@ -236,7 +236,7 @@ func (b *Balancer) CheckOne(ctx context.Context, id string) bool {
 	if !ok {
 		return false
 	}
-	b.checkIDs(ctx, []string{id})
+	b.checkIDs(ctx, []string{id}, false)
 	return true
 }
 
@@ -256,11 +256,11 @@ func (b *Balancer) checkDue(ctx context.Context) {
 	b.mu.RUnlock()
 
 	if len(due) > 0 {
-		b.checkIDs(ctx, due)
+		b.checkIDs(ctx, due, len(due) >= 10)
 	}
 }
 
-func (b *Balancer) checkIDs(ctx context.Context, ids []string) {
+func (b *Balancer) checkIDs(ctx context.Context, ids []string, trackProgress bool) {
 	if len(ids) == 0 || ctx.Err() != nil {
 		return
 	}
@@ -270,6 +270,11 @@ func (b *Balancer) checkIDs(ctx context.Context, ids []string) {
 	b.mu.RUnlock()
 	if concurrency < 1 {
 		concurrency = 1
+	}
+
+	if trackProgress {
+		b.startProbeBatch(len(ids))
+		defer b.finishProbeBatch()
 	}
 
 	sem := make(chan struct{}, concurrency)
@@ -290,19 +295,93 @@ loop:
 		go func(proxyID string) {
 			defer wg.Done()
 			defer func() { <-sem }()
-			b.probeSingle(ctx, proxyID)
+			ok := b.probeSingle(ctx, proxyID)
+			if trackProgress {
+				b.recordProbeBatchItem(ok)
+			}
 		}(id)
 	}
 
 	wg.Wait()
 }
 
-func (b *Balancer) probeSingle(ctx context.Context, id string) {
+func (b *Balancer) startProbeBatch(total int) {
+	b.probeMu.Lock()
+	b.probeActive = true
+	b.probeTotal = total
+	b.probeCompleted = 0
+	b.probeHealthy = 0
+	b.probeFailed = 0
+	b.probeStartedAt = time.Now()
+	b.probeFinishedAt = time.Time{}
+	b.probeMu.Unlock()
+}
+
+func (b *Balancer) recordProbeBatchItem(healthy bool) {
+	b.probeMu.Lock()
+	b.probeCompleted++
+	if healthy {
+		b.probeHealthy++
+	} else {
+		b.probeFailed++
+	}
+	b.probeMu.Unlock()
+}
+
+func (b *Balancer) finishProbeBatch() {
+	b.probeMu.Lock()
+	b.probeActive = false
+	b.probeFinishedAt = time.Now()
+	b.probeMu.Unlock()
+}
+
+func (b *Balancer) probeProgressSnapshot() ProbeProgress {
+	b.probeMu.RLock()
+	defer b.probeMu.RUnlock()
+
+	if b.probeTotal <= 0 {
+		return ProbeProgress{}
+	}
+	// Keep 100% completed state visible briefly (5s) so the UI can show completion cleanly.
+	if !b.probeActive && !b.probeFinishedAt.IsZero() && time.Since(b.probeFinishedAt) > 5*time.Second {
+		return ProbeProgress{}
+	}
+	completed := min(b.probeCompleted, b.probeTotal)
+	remaining := max(b.probeTotal-completed, 0)
+	pct := math.Round((float64(completed)/float64(b.probeTotal))*1000) / 10
+	elapsed := time.Since(b.probeStartedAt).Seconds()
+	if !b.probeActive && !b.probeFinishedAt.IsZero() {
+		elapsed = b.probeFinishedAt.Sub(b.probeStartedAt).Seconds()
+		pct = 100
+		remaining = 0
+	}
+	eta := 0
+	if b.probeActive && remaining > 0 {
+		if completed > 0 && elapsed > 0.1 {
+			eta = int(math.Ceil((elapsed / float64(completed)) * float64(remaining)))
+		} else {
+			eta = max(int(math.Ceil(float64(remaining)/float64(max(b.cfg.CheckConcurrency, 1))*2.0)), 1)
+		}
+	}
+	return ProbeProgress{
+		Active:     b.probeActive,
+		Total:      b.probeTotal,
+		Completed:  completed,
+		Remaining:  remaining,
+		Healthy:    b.probeHealthy,
+		Failed:     b.probeFailed,
+		Percent:    pct,
+		ElapsedSec: math.Round(elapsed*10) / 10,
+		ETASec:     eta,
+	}
+}
+
+func (b *Balancer) probeSingle(ctx context.Context, id string) bool {
 	b.mu.Lock()
 	e, ok := b.entries[id]
 	if !ok || !e.Enabled || e.Checking {
 		b.mu.Unlock()
-		return
+		return false
 	}
 	e.Checking = true
 	spec := e.Spec
@@ -321,12 +400,12 @@ func (b *Balancer) probeSingle(ctx context.Context, id string) {
 	e, ok = b.entries[id]
 	if !ok {
 		b.mu.Unlock()
-		return
+		return false
 	}
 	e.Checking = false
 	if !e.Enabled {
 		b.mu.Unlock()
-		return
+		return false
 	}
 
 	prevStatus := e.Status
@@ -362,7 +441,7 @@ func (b *Balancer) probeSingle(ctx context.Context, id string) {
 				Message: fmt.Sprintf("Proxy %s marked %s: %s", spec.Address(), e.Status, shortErr(err)),
 			})
 		}
-		return
+		return false
 	}
 
 	// Probe succeeded with verified Telegram resPQ!
@@ -408,6 +487,7 @@ func (b *Balancer) probeSingle(ctx context.Context, id string) {
 			Message: fmt.Sprintf("Proxy %s healthy (MTProto %.0fms, jitter %.0fms, TCP %dms)", spec.Address(), rttMs, jitterMs, res.TCPDuration.Milliseconds()),
 		})
 	}
+	return true
 }
 
 func minDuration(a, b time.Duration) time.Duration {

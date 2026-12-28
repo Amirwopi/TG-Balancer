@@ -25,17 +25,21 @@
 
 ![داشبورد تلگرام MTProto فارسی](docs/screenshots/dashboard-telegram-fa.png)
 
-### 2. استخر جداگانه وب و سایر برنامه‌ها — HTTP / SOCKS5 / SOCKS4 (`127.0.0.1:1081`)
-پورت مستقل **Mixed Proxy** (پشتیبانی هم‌زمان از کلاینت‌های HTTP/HTTPS و SOCKS5 روی یک پورت) متصل به بالانسر جداگانه با پشتیبانی از بالادستی‌های `HTTP`، `SOCKS5` و `SOCKS4/4a`، فیلتر پروتکل و انتخابگر کشور مستقل:
+### 2. استخر جداگانه وب و سایر برنامه‌ها — HTTP / SOCKS5 / SOCKS4 (`127.0.0.1:1081`) + نوار پیشرفت زنده تست
+پورت مستقل **Mixed Proxy** (پشتیبانی هم‌زمان از کلاینت‌های HTTP/HTTPS و SOCKS5 روی یک پورت) همراه با **نوار پیشرفت زنده تست همگانی** (درصد پیشرفت، تعداد تست‌شده و باقی‌مانده، آمار سالم/خراب و تخمین زمان باقی‌مانده ETA):
 
 ![داشبورد وب و برنامه‌ها پورت 1081](docs/screenshots/dashboard-web-fa.png)
 
-### 3. نمای انگلیسی (LTR) و پنجره دریافت خودکار منابع (هر ۶ ساعت)
-پشتیبانی کامل دوزبانه (فارسی RTL / انگلیسی LTR) همراه با مدیریت ۱۰ کانال پیش‌فرض تلگرام، لیست وب [`Amirwopi/Proxy-Pulse`](https://github.com/Amirwopi/Proxy-Pulse/blob/main/all.txt) و تنظیم فاصله آپدیت خودکار:
+### 3. نمای انگلیسی (LTR)، نسخه ریسپانسیو موبایل / اندروید و پنجره منابع ۶ ساعته
+پشتیبانی کامل دوزبانه (فارسی RTL / انگلیسی LTR)، طراحی کاملاً ریسپانسیو برای موبایل و WebView اپلیکیشن اندروید، مدیریت ۱۰ کانال پیش‌فرض تلگرام، لیست وب [`Amirwopi/Proxy-Pulse`](https://github.com/Amirwopi/Proxy-Pulse/blob/main/all.txt) و تنظیم فاصله آپدیت خودکار:
 
-| نمای انگلیسی (English LTR) | پنجره دریافت منابع و آپدیت خودکار ۶ ساعته |
+| نمای انگلیسی (English LTR) | نمای ریسپانسیو موبایل / Android WebView |
 | :---: | :---: |
-| ![English LTR Dashboard](docs/screenshots/dashboard-en.png) | ![Fetch Sources & Auto-Update Modal](docs/screenshots/fetch-modal.png) |
+| ![English LTR Dashboard](docs/screenshots/dashboard-en.png) | <img src="docs/screenshots/dashboard-mobile.png" alt="Mobile Responsive Dashboard" width="260" /> |
+
+| پنجره دریافت منابع و آپدیت خودکار ۶ ساعته |
+| :---: |
+| ![Fetch Sources & Auto-Update Modal](docs/screenshots/fetch-modal.png) |
 
 ---
 

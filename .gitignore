@@ -3,6 +3,7 @@
 /tgbalancer.exe
 /dist/
 *.tmp
+*~
 
 # Local runtime state & personal configuration (use config.example.json as template)
 config.json
